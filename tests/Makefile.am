@@ -185,6 +185,7 @@ data = matrices/geom_1_extraction_op.h5 \
        meshes/component_2.exo \
        meshes/constrain10to4.m \
        meshes/Cube_With_Sidesets.e \
+       meshes/exodus_coordx_first.e \
        meshes/exodus_elements/read_exodus_EDGE2.e \
        meshes/exodus_elements/read_exodus_EDGE3.e \
        meshes/exodus_elements/read_exodus_EDGE4.e \

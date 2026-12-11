@@ -74,7 +74,7 @@ int ex_put_n_coord (int   exoid,
 		    const void *z_coor)
 {
   int status;
-  int coordid;
+  int coordid = -1;
   int coordidx, coordidy, coordidz;
 
   int numnoddim, ndimdim;
@@ -203,7 +203,7 @@ int ex_put_n_coord (int   exoid,
 	return (EX_FATAL);
       }
     } else {
-      coordidy = 0;
+      coordidy = -1;
     }
     if (num_dim > 2) {
       if ((status = nc_inq_varid(exoid, VAR_COORD_Z, &coordidz)) != NC_NOERR) {
@@ -214,7 +214,7 @@ int ex_put_n_coord (int   exoid,
 	return (EX_FATAL);
       }
     } else {
-      coordidz = 0;
+      coordidz = -1;
     }
 
     /* write out the coordinates  */
@@ -239,7 +239,7 @@ int ex_put_n_coord (int   exoid,
 	coordid = coordidz;
       }
 
-      if (coor != NULL && coordid != 0) {
+      if (coor != NULL && coordid != -1) {
 	if (ex_comp_ws(exoid) == 4) {
 	  status = nc_put_vara_float(exoid, coordid, start, count, coor);
 	} else {

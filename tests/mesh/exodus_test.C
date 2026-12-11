@@ -641,6 +641,46 @@ public:
 
 CPPUNIT_TEST_SUITE_REGISTRATION(ExodusC0PolyhedronTest);
 
+// meshes/exodus_coordx_first.e holds the HEX8 mesh of
+// meshes/exodus_elements/read_exodus_HEX8.e with "coordx" stored as
+// netCDF variable 0.  That is a valid variable id, and must not be
+// taken to mean that the file has no x coordinates.
+class ExodusCoordIdTest : public MeshPerElemTest<HEX8>
+{
+public:
+  ExodusCoordIdTest()
+  {
+    if (unitlog->summarized_logs_enabled())
+      this->libmesh_suite_name = "ExodusTest";
+    else
+      this->libmesh_suite_name = "ExodusCoordIdTest";
+  }
+
+  CPPUNIT_TEST_SUITE(ExodusCoordIdTest);
+
+  CPPUNIT_TEST(test_read_coordx_first);
+
+  CPPUNIT_TEST_SUITE_END();
+
+  void test_read_coordx_first()
+  {
+    LOG_UNIT_TEST;
+
+    Mesh input_mesh(*TestCommWorld);
+
+    ExodusII_IO exii(input_mesh);
+    if (input_mesh.processor_id() == 0)
+      exii.read("meshes/exodus_coordx_first.e");
+
+    MeshCommunication().broadcast(input_mesh);
+    input_mesh.prepare_for_use();
+
+    CPPUNIT_ASSERT(this->meshes_equal_enough(input_mesh, true));
+  }
+};
+
+CPPUNIT_TEST_SUITE_REGISTRATION(ExodusCoordIdTest);
+
 INSTANTIATE_EXODUSTEST(TET4);
 INSTANTIATE_EXODUSTEST(TET10);
 INSTANTIATE_EXODUSTEST(TET14);
