@@ -198,9 +198,9 @@ Real FE<1,MONOMIAL>::shape_second_deriv(const ElemType,
       return 12.*xi*xi;
 
     default:
-      Real val = 2.;
+      Real val = i * (i-1);
       for (unsigned int index = 2; index != i; ++index)
-        val *= (index+1) * xi;
+        val *= xi;
       return val;
     }
 }

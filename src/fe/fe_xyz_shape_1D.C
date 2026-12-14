@@ -235,9 +235,9 @@ Real FE<1,XYZ>::shape_second_deriv(const Elem * elem,
       return 12.*dx*dx/dist2;
 
     default:
-      Real val = 2.;
+      Real val = i * (i-1);
       for (unsigned int index = 2; index != i; ++index)
-        val *= (index+1) * dx;
+        val *= dx;
       return val/dist2;
     }
 }
