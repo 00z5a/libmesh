@@ -206,6 +206,11 @@ public:
 #endif // LIBMESH_HAVE_GZSTREAM
 #endif // LIBMESH_DIM > 1
        //
+#if LIBMESH_DIM > 2
+  // GmshIO writes all three coordinates of every node
+  CPPUNIT_TEST( testGmshWrite1DBoundary );
+#endif
+
 #if LIBMESH_DIM > 1
   CPPUNIT_TEST( testBadGmsh );
   CPPUNIT_TEST( testGoodGmsh );
@@ -1906,6 +1911,34 @@ public:
     CPPUNIT_ASSERT_EQUAL(mesh.n_nodes(), static_cast<dof_id_type>(18));
 
     helperTestingDynaQuad(mesh);
+  }
+
+  void testGmshWrite1DBoundary ()
+  {
+    LOG_UNIT_TEST;
+
+    // build_line() gives us sidesets 0 and 1 at the end points
+    ReplicatedMesh mesh(*TestCommWorld);
+    MeshTools::Generation::build_line(mesh, 2, 0., 1., EDGE3);
+
+    GmshIO(mesh).write("write_1d_boundary.msh");
+
+    // Gmsh points are read back as nodeset data
+    ReplicatedMesh mesh2(*TestCommWorld);
+    if (mesh2.processor_id() == 0)
+      GmshIO(mesh2).read("write_1d_boundary.msh");
+    MeshCommunication().broadcast(mesh2);
+    mesh2.prepare_for_use();
+
+    CPPUNIT_ASSERT_EQUAL(mesh.n_elem(), mesh2.n_elem());
+    CPPUNIT_ASSERT_EQUAL(mesh.n_nodes(), mesh2.n_nodes());
+
+    const BoundaryInfo & bi = mesh2.get_boundary_info();
+    for (const auto & node : mesh2.node_ptr_range())
+      {
+        CPPUNIT_ASSERT_EQUAL((*node)(0) < TOLERANCE, bi.has_boundary_id(node, 0));
+        CPPUNIT_ASSERT_EQUAL((*node)(0) > 1-TOLERANCE, bi.has_boundary_id(node, 1));
+      }
   }
 
   void testBadGmsh ()

@@ -49,8 +49,8 @@ GmshIO::ElementMaps GmshIO::build_element_maps()
   // Object to be filled up
   ElementMaps em;
 
-  // POINT (import only)
-  em.in.emplace(15, ElementDefinition(NODEELEM, 15, 0, 1));
+  // POINT, also used for the boundary "sides" of 1D elements
+  em.add_def(ElementDefinition(NODEELEM, 15, 0, 1));
 
   // Add elements with trivial node mappings
   em.add_def(ElementDefinition(EDGE2, 1, 1, 2));
@@ -975,6 +975,11 @@ void GmshIO::write_mesh (std::ostream & out_stream)
     // loop over the elements
     for (const auto & elem : mesh.active_element_ptr_range())
       {
+        // Gmsh points are read back as boundary data, so we only
+        // write them for the sides of 1D elements
+        libmesh_error_msg_if(elem->type() == NODEELEM,
+                             "GmshIO cannot write NodeElem elements");
+
         // Get a reference to the ElementDefinition object
         const ElementDefinition & eletype =
           libmesh_map_find(_element_maps.out, elem->type());
