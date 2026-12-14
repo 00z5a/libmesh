@@ -51,6 +51,9 @@ public:
 #endif
 #endif
   CPPUNIT_TEST( testDisableDefaultGhosting );
+#if LIBMESH_DIM > 1
+  CPPUNIT_TEST( testFirstOrderOnQuadShell );
+#endif
 
   CPPUNIT_TEST_SUITE_END();
 
@@ -357,6 +360,38 @@ public:
              TOLERANCE*TOLERANCE);
         }
   }
+
+#if LIBMESH_DIM > 1
+  void testFirstOrderOnQuadShell()
+  {
+    LOG_UNIT_TEST;
+
+    for (const ElemType type : {QUADSHELL8, QUADSHELL9})
+      {
+        // Replicated, so that processor 0 can check every node
+        ReplicatedMesh mesh(*TestCommWorld);
+        MeshTools::Generation::build_square(mesh, 2, 2, 0., 1., 0., 1., type);
+
+        EquationSystems es(mesh);
+        System & sys = es.add_system<System> ("SimpleSystem");
+        sys.add_variable("u", FIRST);
+        es.init();
+        sys.project_solution(bilinear_test, nullptr, es.parameters);
+
+        std::vector<Number> soln;
+        es.build_solution_vector(soln);
+
+        // The solution vector is gathered to processor 0.  Nodal
+        // interpolation of a bilinear field is exact, so only roundoff
+        // remains
+        if (TestCommWorld->rank() == 0)
+          for (const Node * node : mesh.node_ptr_range())
+            LIBMESH_ASSERT_NUMBERS_EQUAL
+              (bilinear_test(*node, es.parameters, "", ""),
+               soln[node->id()], TOLERANCE*TOLERANCE);
+      }
+  }
+#endif
 
   void testDisableDefaultGhosting()
   {
