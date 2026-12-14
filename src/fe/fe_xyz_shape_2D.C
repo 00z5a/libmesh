@@ -344,7 +344,7 @@ Real FE<2,XYZ>::shape_deriv(const Elem * elem,
             Real val = i2;
             for (unsigned int index=i2; index != o; index++)
               val *= dx;
-            for (unsigned int index=1; index <= i2; index++)
+            for (unsigned int index=1; index < i2; index++)
               val *= dy;
             return val/disty;
           }
