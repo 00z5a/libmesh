@@ -2660,10 +2660,11 @@ Elem::parent_bracketing_nodes(unsigned int child,
           // We have to examine each node in that child
           for (unsigned int n = 0; n != ncn; ++n)
             {
-              // If this child node isn't a vertex or an infinite
-              // child element's mid-infinite-edge node, then we need
-              // to find bracketing nodes on the child.
-              if (!this->is_vertex_on_child(c, n)
+              // If this child node isn't a vertex, a parent node, or
+              // an infinite child element's mid-infinite-edge node,
+              // then we need to find bracketing nodes on the child.
+              if (!this->is_vertex_on_child(c, n) &&
+                  this->as_parent_node(c, n) == libMesh::invalid_uint
 #ifdef LIBMESH_ENABLE_INFINITE_ELEMENTS
                   && !this->is_mid_infinite_edge_node(n)
 #endif
@@ -2713,13 +2714,13 @@ Elem::parent_bracketing_nodes(unsigned int child,
 
                           Point pmid = (p1 + p2)/2;
 
-                          if (pmid == bracketed_pt)
+                          // bracketed_pt is computed from the embedding matrix,
+                          // so it may differ from pmid by roundoff
+                          if (pmid.absolute_fuzzy_equals(bracketed_pt))
                             {
                               cached_bracketing_nodes[em_vers][c][n].emplace_back(parent_n1, parent_n2);
                               break;
                             }
-                          else
-                            libmesh_assert(!pmid.absolute_fuzzy_equals(bracketed_pt));
                         }
                     }
                 }
@@ -2764,13 +2765,14 @@ Elem::parent_bracketing_nodes(unsigned int child,
 
                           Point pmid = (p1 + this->master_point(n2))/2;
 
-                          if (pmid == bracketed_pt)
+                          // Master points such as +/-1/3 on EDGE4 and
+                          // sums from the embedding matrix are inexact,
+                          // so pmid may differ from bracketed_pt by roundoff
+                          if (pmid.absolute_fuzzy_equals(bracketed_pt))
                             {
                               cached_bracketing_nodes[em_vers][c][n].emplace_back(n1, n2);
                               break;
                             }
-                          else
-                            libmesh_assert(!pmid.absolute_fuzzy_equals(bracketed_pt));
                         }
                     }
                 }
