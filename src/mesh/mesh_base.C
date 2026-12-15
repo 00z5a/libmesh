@@ -1070,7 +1070,10 @@ void MeshBase::complete_preparation()
   // partition() call will still check for orphaned nodes.
   if (!skip_partitioning() && !_preparation.is_partitioned)
     this->partition();
-  else if (!this->n_unpartitioned_elem() &&
+  // Counting unpartitioned objects loops over the whole mesh, which is
+  // wasted work if we already know that we're partitioned
+  else if (!_preparation.is_partitioned &&
+           !this->n_unpartitioned_elem() &&
            !this->n_unpartitioned_nodes())
     _preparation.is_partitioned = true;
 
